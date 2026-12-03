@@ -9,15 +9,19 @@
   /* Mobile menu */
   const toggle = document.querySelector('[data-menu-toggle]');
   const menu = document.querySelector('[data-menu]');
+  const scrim = document.querySelector('[data-menu-scrim]');
   const setMenu = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.querySelector('.sr-only').textContent = open ? 'Menü schließen' : 'Menü öffnen';
     menu.toggleAttribute('data-open', open);
+    scrim.toggleAttribute('data-open', open);
+    document.documentElement.toggleAttribute('data-menu-open', open);
     menu.inert = !open;
   };
   menu.inert = true;
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  scrim.addEventListener('click', () => setMenu(false));
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.hasAttribute('data-open')) { setMenu(false); toggle.focus(); }
   });
@@ -30,8 +34,23 @@
       entries.forEach((entry) => {
         if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
+    }, { threshold: 0 });
     reveals.forEach((el) => io.observe(el));
+
+    // A jump target must be ready on arrival, so its reveals start during the scroll, not after it
+    const revealTarget = (hash) => {
+      let target = null;
+      try { target = hash && hash.length > 1 ? document.querySelector(hash) : null; } catch { return; }
+      if (!target) return;
+      const scope = target.closest('section') || target;
+      scope.querySelectorAll('.reveal').forEach((el) => { el.classList.add('is-visible'); io.unobserve(el); });
+    };
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (link) revealTarget(link.getAttribute('href'));
+    });
+    window.addEventListener('hashchange', () => revealTarget(location.hash));
+    revealTarget(location.hash);
   } else {
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
@@ -147,8 +166,13 @@
 
   /* Toasts */
   const region = document.querySelector('[data-toast-region]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Apple's momentum projection: where a flick would come to rest
+  const project = (v, rate = 0.998) => (v / 1000) * rate / (1 - rate);
+  const rubberband = (over, dim, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
+
   const toast = (title, text) => {
-    region.querySelectorAll('.toast').forEach((t) => t.remove());
+    region.querySelectorAll('.toast:not([data-removed])').forEach((t) => t.dismiss && t.dismiss());
     const el = document.createElement('div');
     el.className = 'toast';
     el.setAttribute('role', 'status');
@@ -158,24 +182,82 @@
     region.appendChild(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('data-mounted', '')));
 
-    let remaining = 6000, started = Date.now(), timer;
+    let remaining = 6000, started = Date.now(), timer, removed = false;
     const onVisibility = () => (document.hidden ? pause() : start());
-    const dismiss = () => {
+    const dismiss = (fromY) => {
+      if (removed) return;
+      removed = true;
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisibility);
+      // Leave from wherever the finger let go, continuing downward
+      if (fromY != null && !reduceMotion.matches) el.style.transform = `translateY(${Math.max(fromY, el.offsetHeight + 32)}px)`;
       el.setAttribute('data-removed', '');
       el.addEventListener('transitionend', () => el.remove(), { once: true });
       setTimeout(() => el.remove(), 500);
     };
-    const start = () => { clearTimeout(timer); started = Date.now(); timer = setTimeout(dismiss, remaining); };
-    const pause = () => { clearTimeout(timer); remaining -= Date.now() - started; };
+    el.dismiss = dismiss;
+    let running = false;
+    const start = () => {
+      if (removed || running) return;
+      running = true; started = Date.now(); timer = setTimeout(dismiss, Math.max(remaining, 1500));
+    };
+    const pause = () => {
+      if (!running) return;
+      running = false; clearTimeout(timer); remaining -= Date.now() - started;
+    };
     // Pause while hovered or when the tab is hidden
-    el.addEventListener('pointerenter', pause);
-    el.addEventListener('pointerleave', start);
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag) start(); });
     document.addEventListener('visibilitychange', onVisibility);
+
+    // Swipe down to dismiss: tracks 1:1, resists upward, releases with the finger's momentum
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (removed || e.button !== 0) return;
+      el.setPointerCapture(e.pointerId);
+      // Start from the on-screen position, even if the entrance is still running
+      const current = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
+      drag = { startY: e.clientY - current, y: current, samples: [{ y: current, t: e.timeStamp }] };
+      el.setAttribute('data-mounted', '');
+      el.setAttribute('data-dragging', '');
+      el.style.transform = `translateY(${current}px)`;
+      pause();
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const raw = e.clientY - drag.startY;
+      drag.y = raw < 0 ? rubberband(raw, el.offsetHeight) : raw;
+      el.style.transform = `translateY(${drag.y}px)`;
+      drag.samples.push({ y: drag.y, t: e.timeStamp });
+      if (drag.samples.length > 5) drag.samples.shift();
+    });
+    const release = (e) => {
+      if (!drag) return;
+      const { y, samples } = drag;
+      drag = null;
+      const a = samples[0], b = samples[samples.length - 1];
+      const velocity = b.t > a.t ? ((b.y - a.y) / (b.t - a.t)) * 1000 : 0;
+      el.removeAttribute('data-dragging');
+      if (y + project(velocity) > el.offsetHeight * 0.5) { dismiss(y); return; }
+      el.style.transform = '';
+      if (!(e.pointerType === 'mouse' && el.matches(':hover'))) start();
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
     start();
   };
 
   /* Contact form → prepares an e-mail in the mail client (no backend yet) */
+  // Segmented controls: the first choice fades the thumb in place; later choices slide it
+  document.querySelectorAll('.segmented').forEach((group) => {
+    group.addEventListener('change', () => {
+      if (group.dataset.hasValue) return;
+      group.dataset.hasValue = '1';
+      group.setAttribute('data-instant', '');
+      requestAnimationFrame(() => requestAnimationFrame(() => group.removeAttribute('data-instant')));
+    });
+    if (group.querySelector('input:checked')) group.dataset.hasValue = '1';
+  });
   const form = document.querySelector('[data-contact-form]');
   if (form) {
     const MAIL = 'h.bagha@steuerkanzlei-bagha.de';
