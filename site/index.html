@@ -30,38 +30,286 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "AccountingService",
-  "@id": "https://steuerkanzlei-bagha.de/#kanzlei",
-  "name": "Steuerkanzlei Bagha",
-  "url": "https://steuerkanzlei-bagha.de/",
-  "description": "Digitale Steuerberatung für Unternehmer, Privatpersonen und Existenzgründer in ganz Deutschland, mit Kanzleisitz in Regensburg.",
-  "telephone": "+49 177 5266090",
-  "email": "h.bagha@steuerkanzlei-bagha.de",
-  "image": "https://steuerkanzlei-bagha.de/assets/photos/beratung-1600.jpg",
-  "logo": "https://steuerkanzlei-bagha.de/assets/favicon-512.png",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Sarmanna-Str. 23",
-    "postalCode": "93049",
-    "addressLocality": "Regensburg",
-    "addressRegion": "Bayern",
-    "addressCountry": "DE"
-  },
-  "areaServed": [
+  "@graph": [
     {
-      "@type": "Country",
-      "name": "Deutschland"
+      "@type": "AccountingService",
+      "@id": "https://steuerkanzlei-bagha.de/#kanzlei",
+      "name": "Steuerkanzlei Bagha",
+      "url": "https://steuerkanzlei-bagha.de/",
+      "description": "Digitale Steuerberatung für Unternehmer, Privatpersonen und Existenzgründer in ganz Deutschland, mit Kanzleisitz in Regensburg.",
+      "telephone": "+49 177 5266090",
+      "email": "h.bagha@steuerkanzlei-bagha.de",
+      "image": "https://steuerkanzlei-bagha.de/assets/photos/beratung-1600.jpg",
+      "logo": "https://steuerkanzlei-bagha.de/assets/favicon-512.png",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sarmanna-Str. 23",
+        "postalCode": "93049",
+        "addressLocality": "Regensburg",
+        "addressRegion": "Bayern",
+        "addressCountry": "DE"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "Deutschland"
+        },
+        {
+          "@type": "City",
+          "name": "Regensburg"
+        }
+      ],
+      "founder": {
+        "@id": "https://steuerkanzlei-bagha.de/#human-bagha"
+      },
+      "sameAs": [
+        "https://www.google.com/search?kgmid=/g/11p7d7j_1f"
+      ],
+      "knowsLanguage": "de",
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Leistungen",
+        "itemListElement": [
+          {
+            "@type": "OfferCatalog",
+            "name": "Unternehmer: Laufende steuerliche Betreuung",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Jahresabschlusserstellung"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Einnahmen-Überschuss-Rechnung (EÜR)"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Finanzbuchhaltung"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Lohnbuchhaltung"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "OfferCatalog",
+            "name": "Unternehmer: Steuerliche Beratung",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Gründungsberatung"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Umwandlungen und Umstrukturierungen"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Holding-Strukturen"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Nachfolgeberatung"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "OfferCatalog",
+            "name": "Unternehmer: Betriebswirtschaftliche Beratung",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Betriebswirtschaftliche Auswertung"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Bilanzanalyse"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Kosten- und Leistungsrechnung (KLR)"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Controlling"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "OfferCatalog",
+            "name": "Privatpersonen",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Einkommensteuererklärung und Prüfung des Steuerbescheids"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Erbschaft- und Schenkungsteuererklärungen"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Beratung bei Immobilienkauf oder -verkauf"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Wegzugsbesteuerung"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "OfferCatalog",
+            "name": "Existenzgründer",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Rechtsformwahl"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Steuerliche Erfassung beim Finanzamt"
+                }
+              },
+              {
+                "@type": "Offer",
+                "itemOffered": {
+                  "@type": "Service",
+                  "name": "Einrichtung der Finanzbuchhaltung mit DATEV Unternehmen online"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "@type": "City",
-      "name": "Regensburg"
+      "@type": "Person",
+      "@id": "https://steuerkanzlei-bagha.de/#human-bagha",
+      "name": "Human Bagha",
+      "jobTitle": "Steuerberater",
+      "honorificSuffix": "StB, M. Sc. BWL",
+      "url": "https://steuerkanzlei-bagha.de/#ueber-mich",
+      "image": "https://steuerkanzlei-bagha.de/assets/photos/portrait.jpg",
+      "worksFor": {
+        "@id": "https://steuerkanzlei-bagha.de/#kanzlei"
+      },
+      "alumniOf": [
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "Friedrich-Alexander-Universität Erlangen-Nürnberg"
+        },
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "Universität Regensburg"
+        }
+      ],
+      "hasCredential": [
+        {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "Berufszulassung",
+          "name": "Steuerberater",
+          "dateCreated": "2024",
+          "recognizedBy": {
+            "@type": "Organization",
+            "name": "Steuerberaterkammer Nürnberg",
+            "url": "https://www.stbk-nuernberg.de/"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "degree",
+          "name": "Master of Science Betriebswirtschaftslehre",
+          "recognizedBy": {
+            "@type": "CollegeOrUniversity",
+            "name": "Universität Regensburg"
+          }
+        }
+      ],
+      "memberOf": {
+        "@type": "Organization",
+        "name": "Steuerberaterkammer Nürnberg",
+        "url": "https://www.stbk-nuernberg.de/"
+      },
+      "knowsAbout": [
+        "Steuerberatung",
+        "Jahresabschluss",
+        "Finanzbuchhaltung",
+        "Lohnbuchhaltung",
+        "Einkommensteuer",
+        "Erbschaft- und Schenkungsteuer",
+        "Unternehmensgründung",
+        "Umwandlungen und Umstrukturierungen",
+        "Holding-Strukturen",
+        "Unternehmensnachfolge",
+        "Controlling",
+        "DATEV"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://steuerkanzlei-bagha.de/#website",
+      "url": "https://steuerkanzlei-bagha.de/",
+      "name": "Steuerkanzlei Bagha",
+      "inLanguage": "de-DE",
+      "publisher": {
+        "@id": "https://steuerkanzlei-bagha.de/#kanzlei"
+      }
     }
-  ],
-  "founder": {
-    "@type": "Person",
-    "name": "Human Bagha",
-    "jobTitle": "Steuerberater"
-  }
+  ]
 }
   </script>
   <script type="application/ld+json">
